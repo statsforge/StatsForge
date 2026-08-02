@@ -1,0 +1,575 @@
+---
+title: "Building Your First GLM in R: A Practical & Theoretical Guide"
+description: "Learn how to fit, interpret, and test your first Generalized Linear Model (GLM) using palmerpenguins, alongside a deep dive into the mathematical mechanics under the hood."
+author: "Guy F. Sutton"
+date: "2026-07-29"
+categories: [R, GLM, Statistical Modelling, Tutorial]
+image: "thumbnail.png"
+toc: true
+toc-depth: 3
+page-layout: article
+---
+
+
+## 1. Introduction
+
+Statistics is difficult. It is scary. Undergraduate statistics classes are filled with formula derivations, long maths problems, and, at least from my experience, did not equip me with the statistical knowledge and confidence, or the coding ability, to analyse any of my hard-earned data, write my research papers, or impress my supervisors.
+
+If your experience is anything like mine, fear not. The goal of the StatsForge is to demystify statistics and coding so that you can confidently analyse, interpret and present your research. 
+
+One of the most popular, powerful, and widely used frameworks for analyzing research data is the *Generalized Linear Model* (GLM) (Nelder & Wedderburn, 1972; McCullagh & Nelder, 1989). The GLM framework is extremely popular and powerful because it unifies traditional statistical methods, such as the: $t$-test, analysis of variance (ANOVA), and linear regressions, under a single, flexible umbrella. 
+
+In this tutorial, we will focus purely on getting familiar with the practical workflow and code required to fit and interpret a basic GLM in R using the *palmerpenguins* dataset. In subsequent articles, we will delve into more detail regarding the underlying mathematical theory of GLM's, and how to seamlessly adapt this exact same workflow for non-normal data, such as counts/densities (e.g. poisson regression), proportions and presence/absence outcomes (e.g. logistic regression), and more.
+
+
+<br> 
+
+
+## 2. Session setup 
+
+Before we look at any data or run any code, we need to set up our R session by loading the required R packages for performing our analysis. The *pacman* package below seamlessly takes care of installing and loading the packages required. 
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+
+# Load and install required packages
+if (!require("pacman"))
+  install.packages("pacman")
+pacman::p_load(
+  tidyverse,                    # For data wrangling and plotting
+  palmerpenguins,               # For our dataset
+  broom,                        # For tidying model outputs
+  DHARMa,                       # For checking model assumptions
+  here                          # Path management
+)
+
+# Make plots look nice 
+theme_set(
+  theme_classic() +
+    theme(
+      panel.border = element_rect(colour = "black", fill = NA),
+      axis.text    = element_text(colour = "black"),
+      axis.title.x = element_text(margin = unit(c(2, 0, 0, 0), "mm")),
+      axis.title.y = element_text(margin = unit(c(0, 4, 0, 0), "mm")),
+      legend.position = "none"
+    )
+)
+
+``` 
+
+
+<br> 
+
+
+## 3. The Data 
+
+We will use the popular *palmerpenguins* dataset (collected by Dr. Kristen Gorman and the Palmer Station, Antarctica LTER). It contains morphological measurements for 344 penguins across three species observed in the Palmer Archipelago. 
+
+```{r}
+#| label: data_import
+#| message: false
+#| warning: false
+
+# Load the built-in 'palmerpenguins' dataset into our R session
+# - While doing so, we use 'drop_na' to filter out any rows where 
+#   penguin body morphology measurements are missing 
+penguins_clean <- penguins %>%
+  tidyr::drop_na(body_mass_g, flipper_length_mm)
+
+# Preview the first few rows
+head(penguins_clean)
+```
+
+Each row in the dataset represents a single penguin individual. The first two columns (`species` and `island`) and last two columns (`sex` and `year`) are descriptive information about each penguin, while the remaining four columns provide the body morphology measurements for each individual. 
+
+
+<br> 
+
+
+## 4. Research Question and Hypotheses 
+
+Every solid statistical analysis must start with a clear biological question and testable hypotheses. We should never just throw data into a model to see what sticks...  
+
+<br> 
+
+**Our hypothesis:**  
+We assume that flipper length serves as a reliable proxy for overall structural body size in penguins. Therefore, it makes biological sense that a larger body would support a greater mass. 
+
+<br> 
+
+**The research question:**  
+Can we reliably predict a penguin's overall body mass using its flipper length?
+
+<br> 
+
+To formally test this using our GLM, we must define our statistical hypotheses:
+
+* **Null Hypothesis ($H_0$):** There is *no* relationship between a penguin's flipper length and its body mass. 
+* **Alternative Hypothesis ($H_1$):** There is a *strong positive linear relationship* between flipper length and total body mass. As flipper length increases, body mass will also increase. 
+
+
+<br>
+
+
+## 5. Exploratory Data Analysis (EDA)
+
+The next step in the model building process is the perform exploratory data analysis (EDA). 
+
+Exploratory Data Analysis serves two vital purposes:  
+1. **Sanity Check:** It ensures there are no data entry errors or extreme outliers. We obviously imported the curated `palmerpenguins` dataset today, but this will be really important when we import our own research data.   
+2. **Hypothesis Check:** It gives us a visual sense of whether our data supports our alternative hypothesis ($H_1$) of a positive linear relationship. 
+
+<br>
+
+---
+
+#### Step 5.1: Summary Statistics
+
+Let's start by calculating basic summary statistics for our predictor (`flipper_length_mm`) and response (`body_mass_g`) variables:
+
+```{r}
+#| label: eda_summary
+
+# Calculate quick summary statistics for flipper length and body mass
+penguins_clean %>%
+  dplyr::select(flipper_length_mm, body_mass_g) %>%
+  summary()
+``` 
+
+The flipper lengths of the penguins in the dataset ranges 172.0 mm to 231.0 mm, with an average (mean) flipper length of around 200.9 mm. 
+
+Body mass varies widely, ranging from 2,700 g to 6,300 g, with a mean of 4,202 g.
+
+<br> 
+
+#### Step 5.2: Visualizing the relationship (scatter plot)
+
+Now, let's address our main research question by plotting `flipper_length_mm` ($x$) against `body_mass_g` ($y$) using the `ggplot2` R package. If you aren't familiar with this package and how to make plots in R, don't worry, we will be doing a complete guide to `ggplot2` in the next few weeks. 
+
+```{r} 
+#| label: eda_scatterplot
+#| fig-width: 7
+#| fig-height: 5
+#| fig-align: center
+
+# Make plot 
+ggplot(
+  data = penguins_clean, 
+  # Define which data goes on the x and y axes 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+    )
+  ) +
+  # Make plot a scatterplot (scatter = geom_point)
+  geom_point() +
+  # Customise plot and axis labels 
+  labs(
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  ) +
+  # Add legend to the right-hand side of the plot 
+  theme(
+    legend.position = "right"
+    )
+``` 
+
+Looking at the scatter plot, we can make three observations:  
+- 1. *Positive trend*: There is a distinct upward pattern from left to right. As flipper length increases, body mass increases along with it.  
+- 2. *Linear pattern*: The relationship looks remarkably linear rather than curved or exponential.  
+- 3. *Visual support for $H_1$*: The visual evidence strongly aligns with our alternative hypothesis ($H_1$).    
+
+
+<br> 
+
+
+## 6. Model fitting 
+
+In R, GLM's are fitted using the built-in `glm()` function. To specify any GLM in R, we need to provide three fundamental pieces of information:  
+
+1. *The statistical model formula (response ~ predictor)*: We give R the column names of our response variable (e.g. `body_mass_g`) on the left of the tilde (~), and the column name of our predictor variable (e.g. `flipper_length_mm`) on the right.      
+
+2. *The data*: We pass the name of our dataset where R can find the columns of data containing our response and predictor variables (e.g. `penguins_clean`).     
+
+3. *The family and link function*: We will go into much more detail on what probability distributions and link functions mean in the context of GLM's in subsequent articles. For today, the only thing you need to know is that to fit a simple GLM, we tell R what probability distribution our response variable follows using the family argument. Because body mass is a continuous variable that is reasonably symmetrical, we specify `family = gaussian(link = "identity")`, which is equivalent to fitting a linear regression model.  
+
+<br> 
+
+> 📌 **Continuous vs. categorical predictors**  
+> Today, our model includes a **single continuous predictor variable** (`flipper_length_mm`), which is simply a metric that estimates a **rate of change (slope)** across a numerical range.  
+> 
+> If our predictor were instead a **categorical variable** (like `species` or `sex`), the GLM would compare **differences between group means** (which is equivalent to a $t$-test or ANOVA). More on this in later articles. However, just note that the type of predictor(s) used in the model will change the interpretation of the GLM outputs. 
+
+<br>
+
+Let's fit our first model. Here, we are modelling penguin body mass (`body_mass_g`) as a function of its flipper length (`flipper_length_mm`). 
+
+```{r}
+#| label: fit_glm
+
+# Fit Gaussian GLM modelling penguin body mass from flipper length
+fit_glm <- glm(
+  # Dataset 
+  data = penguins_clean, 
+  # Probability distribution and link function
+  # - Family = gaussian is equivalent to a linear regression
+  family = gaussian(link = "identity"),
+  # Model formula 
+  formula = 
+    body_mass_g ~ 
+    flipper_length_mm
+)
+
+# View the model output
+summary(fit_glm)
+```
+
+<br>
+
+Before looking at our penguin results, let's establish some general rules for any simple linear GLM with a **single continuous predictor**:
+
+* **The intercept ($\beta_0$):**  
+  * **General definition:** The expected mean value of the response variable ($y$) when the continuous predictor ($x$) is equal to zero ($x = 0$).  
+  * *Why it matters:* The intercept is a key component of the regression line fitted line on the $y$-axis.
+
+* **The slope coefficient ($\beta_1$):**  
+  * **General definition:** The expected change (increase or decrease) in the response variable ($y$) for every **1-unit increase** in the continuous predictor ($x$).  
+  * *Why it matters:* This directly tests our biological hypothesis by quantifying the direction and magnitude of the relationship.
+
+<br>
+
+Now let's apply these rules to interpret to the coefficients generated in our `summary(glm_fit)` output:
+
+1. **Intercept ($\beta_0 = -5780.83$):**  
+   * **Interpretation:** The predicted body mass of a penguin with a flipper length of **0 mm** is **-5,780.83 grams**.  
+   * *Importance:* Obviously, a penguin cannot have a negative mass or a 0 mm flipper! While $x = 0$ is nonsensical for this dataset, $\beta_0$ is still an important parameter required for us to draw the regression line accurately through our observed measurements.
+
+2. **Flipper length slope ($\beta_1 = 49.69$):**  
+   * **Interpretation:** For every **1 mm increase** in a penguin's flipper length, its body mass is predicted to increase by an average of **49.69 grams** (95% CI: [44.7, 54.7]).  
+   * *Importance:* Because $\beta_1$ is positive ($+49.69$), this provides us with statistical evidence of a positive relationship between flipper size and overall body mass.
+
+
+<br> 
+
+## 7. Hypothesis Testing
+
+The `summary` output above indicated that flipper length is positively correlated with body mass, however, we now need a way to formally quantify whether to reject our null hypothesis. In other words, we are asking whether a 49 g increase in body mass for every 1mm increase in flipper length is statistically significantly different from 0? 
+
+To do this, we are going to use a *Likelihood Ratio Test* (LRT), which will compare two models: 
+
+1. **Full model**: `body_mass_g ~ flipper_length_mm` (i.e. `fit_glm`)
+2. **Null model**: `body_mass_g ~ 1` 
+
+<br> 
+
+The null model for a simple Gaussian model, like we are fitting here, is a global random intercept (represented by `1` in statistical modelling syntax), which represents the sample mean of our response variable (`body_mass_g` or `y`). As such, the null model predicts the same body mass for each penguin, regardless of how big or small its flippers are. We can visualise the hypothetical biological relationships implied by our full and null model to illustrate: 
+
+```{r}
+#| label: full_vs_null_model
+#| fig-width: 10
+#| fig-height: 5
+#| fig-align: center
+#| echo: false
+
+# Fit null model 
+# - Exactly the same as the full model, except we drop the predictor 
+fit_null <- glm(
+  # Dataset 
+  data = penguins_clean, 
+  # Probability distribution and link function
+  # - Family = gaussian is equivalent to a linear regression
+  family = gaussian(link = "identity"),
+  # Model formula 
+  formula = 
+    body_mass_g ~ 
+    1
+)
+
+# Generate predictions from both fitted models
+penguins_pred <- penguins_clean %>%
+  dplyr::mutate(
+    `Null Model: body_mass_g ~ 1` = predict(fit_null),
+    `Full Model: body_mass_g ~ flipper_length_mm` = predict(fit_glm)
+  ) %>%
+  # Reshape predictions into long format for faceting
+  tidyr::pivot_longer(
+    cols = c(
+      `Null Model: body_mass_g ~ 1`, 
+      `Full Model: body_mass_g ~ flipper_length_mm`
+      ),
+    names_to = "model_label",
+    values_to = "predicted_mass"
+  ) %>%
+  # Ensure the null model appears on the left panel
+  dplyr::mutate(model_label = factor(model_label, levels = c(
+    "Null Model: body_mass_g ~ 1",
+    "Full Model: body_mass_g ~ flipper_length_mm"
+      )
+    )
+  )
+
+# Make plot
+ggplot(
+  data = penguins_pred, 
+  aes(x = flipper_length_mm, y = body_mass_g)
+  ) +
+  # Add raw data points (same across both panels)
+  geom_point(alpha = 0.4, color = "slategray") +
+  # Model fit line
+  geom_line(aes(y = predicted_mass), color = "firebrick", linewidth = 1.2) +
+  # Create two panels
+  facet_wrap(~ model_label) +
+  # Labels and themes
+  labs(
+    title = "Null model vs. Full model",
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  ) +
+  theme(
+    strip.text = element_text(face = "bold", size = 11),
+    panel.grid.minor = element_blank()
+  )
+``` 
+
+<br> 
+
+Therefore, before we run the LRT, we need to fit the null model to compare with our full model. 
+
+```{r}
+#| label: lrt_test
+
+# Fit null model 
+# - Exactly the same as the full model, except we drop the predictor 
+fit_null <- glm(
+  # Dataset 
+  data = penguins_clean, 
+  # Probability distribution and link function
+  # - Family = gaussian is equivalent to a linear regression
+  family = gaussian(link = "identity"),
+  # Model formula 
+  formula = 
+    body_mass_g ~ 
+    1
+)
+``` 
+
+<br> 
+
+We can then perform the LRT using the `anova` function by providing both model objects. For a Gaussian GLM, we need to specify that we assume an `F-distribution` and calculate an `F-statistic` to compare our models (more on this in later articles). 
+
+The LRT asks: *Does adding flipper length significantly improve how well our model fits the data compared to a model with no predictors (i.e. the null model)*?
+
+```{r}
+# Perform a Likelihood Ratio Test
+anova(
+  fit_null,        # Name of the null model object
+  fit_glm,         # Name of the full model object 
+  test = "F"
+)
+``` 
+
+
+The LRT shows a *statistically significant* relationship between penguin body mass and flipper length, with an $F$-statistic of 1070.7 and $p < 0.05$. Because $p < 0.05$, we reject the null hypothesis, in favor of support for the alternative hypothesis in that including flipper length in the model significantly improves the model fit to the data than the null model without the predictor.
+
+We can infer that the full model provides a better fit to the data than the null model as adding flipper length reduced the residual deviance (i.e. the best model has the lower residual deviance). 
+
+<br> 
+
+
+## 8. Visualising the relationships 
+
+We communicate our findings by plotting the fitted GLM regression line directly over the raw data points. The line represents our expected (mean) body mass for any given flipper length. For example, if a penguin has a flipper length of 200 mm, the point on this line gives our best estimate of the average mass for penguins with 200 mm flippers.
+
+```{r}
+#| label: final_plot
+#| fig-width: 7
+#| fig-height: 5
+#| fig-align: center
+
+# Extract intercept and slope from the fitted model
+intercept_val <- coef(fit_glm)["(Intercept)"]
+slope_val     <- coef(fit_glm)["flipper_length_mm"]
+
+# Make plot 
+ggplot(
+  data = penguins_clean, 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+    )
+  ) +
+  # Add raw data 
+  geom_point() +
+  # Manually draw regression line
+  geom_abline(
+    # Specify intercept parameter
+    intercept = intercept_val, 
+    # Specify slope parameter 
+    slope = slope_val, 
+    colour = "black"
+  ) +
+  labs(
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  ) +
+  theme(legend.position = "right")
+``` 
+
+Because our fitted line is estimated from a sample of penguins rather than the entire global population of penguins, there is uncertainty in our estimated slope and intercept. To quantify this uncertainty, we calculate a 95% Confidence Interval (CI) band across a grid of flipper lengths using the formula:
+
+The 95% CI is indicated by a grey ribbon on the plot, and represents our uncertainty about the true population mean trend. If we were to repeat our sampling experiment 100 times, 95 of the calculated confidence ribbons would contain the true underlying relationship between flipper length and body mass. The 95% CI **does not mean** 95% of the raw data points fall inside this grey band. Predicting where individual penguins will land requires a *prediction interval*, which is very different to the CI we are plotting. 
+
+```{r}
+#| label: final_plot_with_ci
+#| fig-width: 7
+#| fig-height: 5
+#| fig-align: center
+
+# Create a grid of values for flipper length
+flipper_grid <- data.frame(
+  flipper_length_mm = seq(
+    min(penguins_clean$flipper_length_mm, na.rm = TRUE),
+    max(penguins_clean$flipper_length_mm, na.rm = TRUE),
+    length.out = 200
+  )
+)
+
+# Get predictions and standard errors from the full model 
+pred_info <- predict(
+  fit_glm, 
+  newdata = flipper_grid, 
+  se.fit = TRUE
+  )
+
+# Calculate 95% confidence interval bounds
+# - Uses the t-critical value
+t_crit <- qt(0.975, df = df.residual(fit_glm))
+
+# Compute upper and lower 95% CI
+flipper_grid <- flipper_grid %>%
+  dplyr::mutate(
+    predicted_mass = pred_info$fit,
+    se             = pred_info$se.fit,
+    ci_lower       = predicted_mass - (t_crit * se),
+    ci_upper       = predicted_mass + (t_crit * se)
+  )
+
+# Make plot 
+ggplot(
+  data = penguins_clean, 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+    )
+  ) +
+  # Add raw data 
+  geom_point() +
+  # Add 95% confidence interval band
+  geom_ribbon(
+    data = flipper_grid,
+    aes(
+      x = flipper_length_mm, 
+      ymin = ci_lower, 
+      ymax = ci_upper
+      ),
+    inherit.aes = FALSE,
+    fill = "grey20",
+    alpha = 0.2
+  ) +
+  # Add regression line
+  geom_line(
+    data = flipper_grid,
+    aes(x = flipper_length_mm, y = predicted_mass),
+    inherit.aes = FALSE,
+    color = "black"
+  ) +
+  # Add plot labels 
+  labs(
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  ) +
+  # Add legend 
+  theme(legend.position = "right")
+``` 
+
+
+```{r}
+#| label: save_preview
+#| fig-width: 4
+#| fig-height: 3
+#| fig-align: center
+#| echo: false
+
+# Save figure for preview
+ggsave(
+  here::here(
+    "./posts/0001-build-your-first-glm-in-R/thumbnail.png"
+  ),
+  dpi = 600,
+  height = 3,
+  width = 4
+)
+```
+
+
+`ggplot2` can automate the calculation and plotting of both the regression line and the 95% CI's using `geom_smooth()`, instead of us manually calculating and plotting these values:
+
+```{r} 
+#| label: final_plot_automated
+#| fig-width: 7
+#| fig-height: 5
+#| fig-align: center
+#| warning: false 
+#| message: false
+
+# Make plot 
+ggplot(
+  data = penguins_clean, 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+    )
+  ) +
+  # Add raw data 
+  geom_point() +
+  # Add regression line and 95% CI 
+  geom_smooth(
+    method = "glm", 
+    method.args = list(family = "gaussian"), 
+    color = "black", 
+    fill = "grey20",
+    se = TRUE
+  )
+
+``` 
+
+
+
+<br>
+
+
+## 9. Conclusion
+
+Congratulations! You have officially built, interpreted, tested, and visualised your very first Generalised Linear Model in R! 
+
+In upcoming articles, we will build directly on this foundation by building more complex models, such as GLM's with multiple factors and adapting this workflow to model presence/absence, proportion, survival rate and count data, for example. 
+
+If there are any topics that you would like to see covered in future articles, please [drop me an email](mailto:statsforgeza@gmail.com)
+
+<br>
+
+***
+
+> ☕ **Found this guide helpful?**  
+> I build open-source statistics and coding guides to help researchers analyse their data with confidence. If this tutorial was helpful, please consider [supporting StatsForge on Ko-fi](https://ko-fi.com). Your support helps keep these learning resources free for everyone!
+
+<br>
+
+
+## 10. References 
+
+Nelder, J. A., & Wedderburn, R. W. M. (1972). Generalized Linear Models. Journal of the Royal Statistical Society. Series A (General), 135(3), 370–384.
+
+McCullagh, P., & Nelder, J. A. (1989). Generalized Linear Models (2nd ed.). Chapman & Hall/CRC.

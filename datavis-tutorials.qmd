@@ -1,0 +1,17 @@
+---
+title: "Data Visualisation Tutorials"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: false
+  include:
+    categories: "Data Visualisation"
+  sort-ui: true
+  filter-ui: true
+  fields: [image, date, title, author, reading-time, description, categories]
+  page-size: 5
+
+page-layout: full
+toc: false
+---

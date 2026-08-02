@@ -1,0 +1,29 @@
+---
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  #grid-columns: 3
+  image-height: "200px"
+  categories: true
+  sort-ui: true
+  filter-ui: true
+  fields: [image, date, title, author, reading-time, description, categories]
+  page-size: 5
+page-layout: full
+toc: false
+---
+
+:::{.hero-banner}
+![](logo2.png){alt="StatsForge - Applied Data & Statistical Modeling"}
+:::
+
+
+## Latest Posts 
+
+<!-- :::{.callout-note appearance="simple" icon=false} -->
+<!-- ### 📊 Get Publication-Ready Code Snippets -->
+<!-- Join researchers getting weekly statistical breakdowns and downloadable Quarto journal templates.  -->
+
+<!-- [**Subscribe to the StatsForge Newsletter →**](#) -->
+<!-- ::: -->

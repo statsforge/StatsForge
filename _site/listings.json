@@ -1,0 +1,32 @@
+[
+  {
+    "listing": "/index.html",
+    "items": [
+      "/posts/0001-build-your-first-glm-in-R/index.html"
+    ]
+  },
+  {
+    "listing": "/r-tutorials.html",
+    "items": [
+      "/posts/0001-build-your-first-glm-in-R/index.html"
+    ]
+  },
+  {
+    "listing": "/datavis-tutorials.html",
+    "items": []
+  },
+  {
+    "listing": "/statsmods-tutorials.html",
+    "items": [
+      "/posts/0001-build-your-first-glm-in-R/index.html"
+    ]
+  },
+  {
+    "listing": "/python-tutorials.html",
+    "items": []
+  },
+  {
+    "listing": "/julia-tutorials.html",
+    "items": []
+  }
+]
