@@ -1,0 +1,96 @@
+---
+title: "Guy F. Sutton, PhD"
+subtitle: "Research Entomologist & Quantitative Ecologist"
+image: profile.jpg  
+toc: false
+about:
+  template: trestles # Options: trestles, solana, jolla, broadside
+  image-shape: round
+  links:
+    - icon: orcid
+      text: ORCID
+      href: https://orcid.org/0000-0003-2405-0945 
+    - icon: google
+      text: Google Scholar
+      href: https://https://scholar.google.com/citations?user=UBTOmqYAAAAJ&hl=en
+    - icon: github
+      text: GitHub
+      href: https://github.com/statsforge
+    - icon: file-earmark-pdf
+      text: Download CV
+      href: https://github.com/guysutton/cv/blob/master/script_make_cv.pdf
+    - icon: envelope
+      text: Email
+      href: mailto:statsforgeza@gmail.com # Replace with your email address
+page-layout: full
+---
+
+<br>
+
+
+## 👤 Background
+
+My name is Guy Sutton. I am a **Research Entomologist** at the **Centre for Biological Control (CBC)** at Rhodes University in South Africa. 
+
+My research primarily focuses on discovering and developing insect biological control agents to manage invasive alien plants, with a specific emphasis on invasive African grasses worldwide. 
+
+Additionally, I am passionate about developing quantitative methods and open-source software for answering ecological questions—bridging the spheres of statistics, ecological modelling, and software development (R, Julia and Python).
+
+I am currently appointed as an Associate Editor for the international peer-reviewed scientific journals *Ecology and Evolution* and *Bulletin of Entomological Research*. 
+
+<br>
+
+---
+
+<br>
+
+
+## 🎓 Education
+
+| Degree | Year | Institution |
+|:-------|:-----|:------------|
+| **PhD in Entomology** | 2020 | Rhodes University, South Africa |
+| **MSc in Entomology** | 2017 | Rhodes University, South Africa |
+| **BSc (Honours) in Entomology** | 2015 | Rhodes University, South Africa |
+| **BSc in Microbiology & Entomology** | 2014 | Rhodes University, South Africa |
+
+
+<br>
+
+---
+
+<br>
+
+
+## 🏢 Work Experience
+
+### Senior Research Entomologist
+**Centre for Biological Control, Rhodes University** | *2019 – Present*
+
+* **Invasive Species Management:** Led multiple projects developing biological control solutions for invasive weeds, with an emphasis on African grasses.
+* **Supervision**: Supervised multiple PhD, MSc, and undergraduate research theses. 
+* **Teaching:** Developed and taught undergraduate and postgraduate workshops on quantitative methods in ecology using **R**.
+* **Software Development:** Co-authored open-source statistical software packages for ecological data analysis, e.g. [`ThermalSampleR`](https://cran.r-project.org/web/packages/ThermalSampleR/index.html) and [`SPEDE-sampler`](https://onlinelibrary.wiley.com/doi/10.1111/1755-0998.13591).
+
+
+<br>
+
+---
+
+<br>
+
+
+## 📊 Peer-Reviewed Publications
+
+* Published **40+ peer-reviewed scientific articles** with **550+ citations** ($h$-index: 14).  
+* View the full collection on my [Google Scholar Profile](https://scholar.google.com/citations?hl=en&tzom=-120&user=UBTOmqYAAAAJ&authuser=1).  
+
+<br>
+
+*A selection of papers I have particularly enjoyed working on:* 
+
+1. Gould, E., Fraser, H.S., Parker, T.H., ... **Sutton, G.F.**, et al. (2025). Same data, different analysts: variation in effect sizes due to analytical decisions in ecology and evolutionary biology. *BMC Biology* 21: e35.    [[PDF](https://link.springer.com/article/10.1186/s12915-024-02101-x)]
+2. van Steenderen, C.J.M., & **Sutton, G.F.** (2024). Climate covariate selection influences MaxEnt model predictions and predictive accuracy under current and future climates. *Ecological Modelling*, 498: e110872.   [[PDF](https://www.sciencedirect.com/science/article/pii/S0304380024002606)]
+3. **Sutton, G.F.**, & Martin, G.D. (2022). Testing MaxEnt model performance in a novel geographic region using an intentionally introduced insect. *Ecological Modelling*, 473: e110139.   [[PDF](https://www.sciencedirect.com/science/article/abs/pii/S030438002200240X)]
+4. **Sutton, G.F.**, Canavan, K., Day, M.D., & Paterson, I.D. (2021). Field-based ecological studies to assess prospective biological control agents for invasive alien plants: an example from giant rat’s tail grass. *Journal of Applied Ecology*, 58: 1043–1054. [[PDF](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/1365-2664.13834)]  
+5. **Sutton, G.F.**, Canavan, K., Day, M.D., Den Breeyen, A., Cristofaro, M., McConnachie, A., Goolsby, J.A., & Paterson, I.D. (2019). Grasses as suitable targets for classical weed biological control. *BioControl*, 64: 605–622. [[PDF](https://link.springer.com/article/10.1007/s10526-019-09968-8)]  

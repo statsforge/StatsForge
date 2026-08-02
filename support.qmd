@@ -1,0 +1,33 @@
+---
+title: "Support StatsForge"
+---
+
+Creating high-quality, peer-review-level statistics tutorials and maintaining open-source Quarto templates takes dozens of hours each week.
+
+If my tutorials, code snippets, or video walkthroughs have helped you analyse your data, finish a paper, or impress your supervisor or team leader, please consider supporting the platform!
+
+------------------------------------------------------------------------
+
+### Choose How to Support
+
+::::::: grid
+:::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-3}
+### ☕ Ko-fi / One-Off Tips
+
+Perfect for one-time thank yous! Buy a coffee or chip in \$5 if a specific tutorial saved your week.
+
+[Support on Ko-fi →](https://ko-fi.com/yourhandle){.btn .btn-danger .mt-2}
+:::
+::::
+
+:::: {.g-col-12 .g-col-md-6}
+::: {.card .h-100 .p-3}
+### 🐙 GitHub Sponsors
+
+Ideal for developers and academic coders. Choose a monthly tier to get your name listed in our tutorial code repos.
+
+[Sponsor on GitHub →](https://github.com/sponsors/yourhandle){.btn .btn-dark .mt-2}
+:::
+::::
+:::::::

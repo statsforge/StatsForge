@@ -1,0 +1,78 @@
+project:
+  type: website
+
+website:
+  
+  navbar:
+    background: primary
+    search: true
+    
+    left:
+      # 1. Dropdown for core content topics
+      - text: "Tutorials"
+        menu:
+          - text: "All Tutorials"
+            href: index.qmd
+          - text: "---"
+          - text: "R"
+            href: r-tutorials.qmd
+          - text: "Python"
+            href: python-tutorials.qmd
+          - text: "Julia"
+            href: julia-tutorials.qmd
+          - text: "Statistical Modelling"
+            href: statsmods-tutorials.qmd
+          - text: "Data Visualisation"
+            href: datavis-tutorials.qmd
+
+      # 2. Free Downloads & Quarto Assets (Lead Magnet Hub)
+      - text: "Resources"
+        href: resources.qmd
+
+      # 3. High-Ticket Service Page (Consulting & Code Audits)
+      # - text: "Consulting"
+      #  href: consulting.qmd
+
+      # 4. Dedicated Email List Landing Page
+      - text: "Newsletter"
+        href: newsletter.qmd
+
+      # 5. Personal Bio & Background
+      - text: "About"
+        href: about.qmd
+        
+      # 6. Support My Work
+      - text: "Support My Work"
+        href: support.qmd
+
+    right:
+    
+    # Support Button
+      - text: "☕ Buy Me a Coffee"
+        href: https://ko-fi.com/yourhandle
+        aria-label: Support on Ko-fi
+    
+    # Social media buttons 
+      - icon: youtube
+        href: https://youtube.com
+        aria-label: YouTube
+      - icon: github
+        href: https://github.com/statsforge
+        aria-label: GitHub
+      - icon: twitter-x
+        href: https://x.com
+        aria-label: Twitter
+        
+  page-footer:
+    background: "#0f172a"
+    left: "© 2026 StatsForge. Built with [Quarto](https://quarto.org)."
+    center: "All tutorial code is open source under the MIT License."
+    
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    css: styles.css
+    toc: true
+

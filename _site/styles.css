@@ -1,0 +1,296 @@
+/* ==============================================================================
+   Stats for Research - Custom Brand Stylesheet
+   ============================================================================== */
+
+/* 1. Import Modern Web Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap');
+
+/* Base Typography */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1e293b;
+}
+
+code, pre, .sourceCode {
+  font-family: 'Fira Code', monospace;
+}
+
+/* 2. Hero Header Banner (Gradient + Padding) */
+.quarto-title-block .quarto-title-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f4c81 100%) !important;
+  padding-top: 3.5rem !important;
+  padding-bottom: 3.5rem !important;
+  box-shadow: inset 0 -10px 20px rgba(0,0,0,0.15);
+}
+
+.quarto-title-block .title {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+.quarto-title-block .subtitle {
+  opacity: 0.9;
+  font-weight: 400;
+  max-width: 800px;
+}
+
+/* 3. Card Grid Enhancements (Hover Effects & Borders) */
+.quarto-grid-item {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  background: #ffffff;
+}
+
+.quarto-grid-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.12), 0 4px 8px -2px rgba(15, 23, 42, 0.04) !important;
+  border-color: #cbd5e1 !important;
+}
+
+.quarto-grid-item .card-img-top {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+/* 4. Rounded Category Badges (Pills) */
+.listing-categories .listing-category {
+  border-radius: 9999px !important;
+  padding: 3px 10px !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: none !important;
+  transition: background-color 0.2s ease;
+}
+
+.listing-categories .listing-category:hover {
+  background-color: #bae6fd !important;
+}
+
+/* 5. Navigation Bar Cleanups */
+.navbar {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.navbar-brand {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Sidebar Categories List */
+.quarto-listing-category-title {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* ==============================================================================
+   Custom Newsletter CTA Card
+   ============================================================================== */
+.callout-note {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border-left: 5px solid #0f4c81 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+  padding: 1.25rem 1.5rem !important;
+  margin-bottom: 2rem !important;
+}
+
+/* Make the CTA Link look like a solid button */
+.callout-note a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 18px;
+  background-color: #0f4c81;
+  color: #ffffff !important;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none !important;
+  transition: all 0.2s ease;
+}
+
+.callout-note a:hover {
+  background-color: #0f172a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* ==============================================================================
+   Sidebar Category Badges
+   ============================================================================== */
+/* Stack category items vertically in the sidebar */
+.quarto-listing-category,
+#quarto-margin-sidebar .quarto-category {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 0.4rem !important;
+}
+
+/* Force each individual category badge to take its own line */
+.quarto-listing-category .category,
+#quarto-margin-sidebar .quarto-category .category {
+  display: block !important;
+  width: auto !important;
+  margin-right: 0 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+#quarto-margin-sidebar,
+.quarto-margin-sidebar {
+  margin-top: 20.5rem !important; /* Pushes the categories block down to match the filter row */
+  padding-top: 0 !important;
+}
+
+.quarto-listing-category .category:hover {
+  background-color: #0f4c81;
+  color: #ffffff !important;
+}
+
+/* ==============================================================================
+   Dropdown Menu Custom Styling & Hover Highlights
+   ============================================================================== */
+
+/* 1. Main Dropdown Box Container */
+.dropdown-menu {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1) !important;
+  padding: 6px !important;
+  background-color: #ffffff !important;
+  margin-top: 8px !important;
+}
+
+/* 2. Individual Dropdown Items */
+.dropdown-item {
+  color: #334155 !important;           /* Dark Slate Text */
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  padding: 8px 14px !important;
+  border-radius: 6px !important;       /* Gives the hover fill rounded corners */
+  transition: all 0.15s ease-in-out !important;
+}
+
+/* 3. Hover & Focus State (High-Contrast Navy Highlight) */
+.dropdown-item:hover, 
+.dropdown-item:focus {
+  background-color: #0f4c81 !important; /* Brand Navy Blue Fill */
+  color: #ffffff !important;             /* Crisp White Text */
+}
+
+/* 4. Active Item (The page the user is currently on) */
+.dropdown-item.active {
+  background-color: #e0f2fe !important; /* Soft Sky Blue Fill */
+  color: #0369a1 !important;             /* Deep Blue Text */
+  font-weight: 600 !important;
+}
+
+/* 5. Clean Horizontal Separator Line */
+.dropdown-divider {
+  border-top: 1px solid #e2e8f0 !important;
+  margin: 4px 0 !important;
+}
+
+/* ==============================================================================
+   KoFi NavBar Styling 
+   ============================================================================== */
+
+/* Style the Navbar Coffee Link into a standalone button */
+.navbar .nav-link[aria-label="Support on Ko-fi"] {
+  background-color: #ff5e5b !important; /* Ko-fi Coral Red (or use #0f4c81) */
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  border-radius: 20px !important;
+  padding: 6px 14px !important;
+  margin-right: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.navbar .nav-link[aria-label="Support on Ko-fi"]:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(255, 94, 91, 0.3) !important;
+  opacity: 0.95;
+}
+
+/* ==============================================================================
+   Compact & Centered Hero Banner
+   ============================================================================== */
+.hero-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.25rem 0 1rem 0 !important; /* Strips excess top/bottom padding */
+  margin: 0 auto 1.25rem auto !important;
+  width: 100%;
+}
+
+.hero-banner img {
+  width: 125%;
+  max-width: 1000px !important;           /* Controlled, reasonable logo sizing */
+  height: auto;
+  display: block;
+  margin: 0 auto !important;
+}
+
+/* ==============================================================================
+   Vibrant & High-Contrast Navbar
+   ============================================================================== */
+
+/* Rich Navy background with a sharp sky-blue bottom accent border */
+.navbar {
+  background-color: #0f172a !important; 
+  border-bottom: 3px solid #0284c7 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+/* Brand Title (Top Left) */
+.navbar-title {
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+/* Navigation Links (Crisp White + Sky Blue Hover) */
+.navbar-nav .nav-link {
+  color: #f1f5f9 !important;             /* High contrast off-white */
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s ease-in-out;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus {
+  color: #38bdf8 !important;             /* Sky blue on hover */
+}
+
+/* Corrected "Buy Me a Coffee" Pill Button */
+.navbar-nav a[href*="coffee"],
+.navbar-nav a[href*="ko-fi"] {
+  background-color: rgba(2, 132, 199, 0.25);
+  border: 1px solid #0284c7;
+  border-radius: 20px;
+  padding: 0.25rem 0.85rem !important;  /* Reduced top/bottom padding */
+  margin-top: 5px !important;            /* Nudges button down to center line */
+  margin-right: 0.5rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  line-height: 1.2 !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.navbar-nav a[href*="coffee"]:hover,
+.navbar-nav a[href*="ko-fi"]:hover {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+}
