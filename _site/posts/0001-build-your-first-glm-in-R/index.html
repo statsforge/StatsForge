@@ -8,9 +8,9 @@
 
 <meta name="author" content="Guy F. Sutton">
 <meta name="dcterms.date" content="2026-07-29">
-<meta name="description" content="Learn how to fit, interpret, and test your first Generalized Linear Model (GLM) using palmerpenguins, alongside a deep dive into the mathematical mechanics under the hood.">
+<meta name="description" content="Learn how to fit, interpret, and test your first Generalised Linear Model (GLM)">
 
-<title>Building Your First GLM in R: A Practical &amp; Theoretical Guide</title>
+<title>Building Your First GLM in R</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -398,10 +398,10 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Building Your First GLM in R: A Practical &amp; Theoretical Guide</h1>
+      <h1 class="title">Building Your First GLM in R</h1>
                   <div>
         <div class="description">
-          Learn how to fit, interpret, and test your first Generalized Linear Model (GLM) using palmerpenguins, alongside a deep dive into the mathematical mechanics under the hood.
+          Learn how to fit, interpret, and test your first Generalised Linear Model (GLM)
         </div>
       </div>
                           <div class="quarto-categories">
@@ -466,14 +466,14 @@ window.Quarto = {
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">1. Introduction</h2>
 <p>Statistics is difficult. It is scary. Undergraduate statistics classes are filled with formula derivations, long maths problems, and, at least from my experience, did not equip me with the statistical knowledge and confidence, or the coding ability, to analyse any of my hard-earned data, write my research papers, or impress my supervisors.</p>
-<p>If your experience is anything like mine, fear not. The goal of the StatsForge is to demystify statistics and coding so that you can confidently analyse, interpret and present your research.</p>
-<p>One of the most popular, powerful, and widely used frameworks for analyzing research data is the <em>Generalized Linear Model</em> (GLM) (Nelder &amp; Wedderburn, 1972; McCullagh &amp; Nelder, 1989). The GLM framework is extremely popular and powerful because it unifies traditional statistical methods, such as the: <span class="math inline">\(t\)</span>-test, analysis of variance (ANOVA), and linear regressions, under a single, flexible umbrella.</p>
-<p>In this tutorial, we will focus purely on getting familiar with the practical workflow and code required to fit and interpret a basic GLM in R using the <em>palmerpenguins</em> dataset. In subsequent articles, we will delve into more detail regarding the underlying mathematical theory of GLM’s, and how to seamlessly adapt this exact same workflow for non-normal data, such as counts/densities (e.g.&nbsp;poisson regression), proportions and presence/absence outcomes (e.g.&nbsp;logistic regression), and more.</p>
+<p>If your experience was anything like mine, fear not. The goal of StatsForge is to demystify statistics and coding so that you can confidently analyse, interpret and present your research.</p>
+<p>One of the most popular, powerful, and widely used frameworks for analysing research data is the <em>Generalised Linear Model</em> (GLM) (Nelder &amp; Wedderburn, 1972; McCullagh &amp; Nelder, 1989). The GLM framework is extremely popular and powerful because it unifies traditional statistical methods, such as the: <span class="math inline">\(t\)</span>-test, analysis of variance (ANOVA), and linear regression, under a single, flexible umbrella.</p>
+<p>In this tutorial, we will focus on getting familiar with the practical workflow and code required to fit and interpret a basic GLM in R using the <em>palmerpenguins</em> dataset. In subsequent articles, we will delve into more detail regarding the underlying mathematical theory of GLMs, and how to seamlessly adapt this workflow for non-normal data, such as counts/densities (e.g.&nbsp;poisson regression), proportions and presence/absence outcomes (e.g.&nbsp;logistic regression), and more.</p>
 <p><br></p>
 </section>
 <section id="session-setup" class="level2">
 <h2 class="anchored" data-anchor-id="session-setup">2. Session setup</h2>
-<p>Before we look at any data or run any code, we need to set up our R session by loading the required R packages for performing our analysis. The <em>pacman</em> package below seamlessly takes care of installing and loading the packages required.</p>
+<p>Before we look at any data or run any code, lets set up our R session by loading the required R packages for performing our analysis. The <em>pacman</em> package seamlessly takes care of installing and loading the packages required.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load and install required packages</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">require</span>(<span class="st">"pacman"</span>))</span>
@@ -502,7 +502,7 @@ window.Quarto = {
 </section>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">3. The Data</h2>
-<p>We will use the popular <em>palmerpenguins</em> dataset (collected by Dr.&nbsp;Kristen Gorman and the Palmer Station, Antarctica LTER). It contains morphological measurements for 344 penguins across three species observed in the Palmer Archipelago.</p>
+<p>We will use the popular <em>palmerpenguins</em> dataset (collected by Dr.&nbsp;Kristen Gorman and the Palmer Station, Antarctica LTER; Gorman <em>et al</em>. 2014). It contains morphological measurements for 344 penguins across three species observed in the Palmer Archipelago.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the built-in 'palmerpenguins' dataset into our R session</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># - While doing so, we use 'drop_na' to filter out any rows where </span></span>
@@ -530,15 +530,15 @@ window.Quarto = {
 </section>
 <section id="research-question-and-hypotheses" class="level2">
 <h2 class="anchored" data-anchor-id="research-question-and-hypotheses">4. Research Question and Hypotheses</h2>
-<p>Every solid statistical analysis must start with a clear biological question and testable hypotheses. We should never just throw data into a model to see what sticks…</p>
+<p>Every solid statistical analysis must start with us specifying a clear research question and/or our hypotheses.</p>
 <p><br></p>
 <p><strong>Our hypothesis:</strong><br>
-We assume that flipper length serves as a reliable proxy for overall structural body size in penguins. Therefore, it makes biological sense that a larger body would support a greater mass.</p>
+We assume that flipper length serves as a reliable proxy for body size in penguins. Therefore, we make the assumption that a larger body will support a greater mass.</p>
 <p><br></p>
 <p><strong>The research question:</strong><br>
-Can we reliably predict a penguin’s overall body mass using its flipper length?</p>
+Can we reliably predict a penguin’s body mass using its flipper length?</p>
 <p><br></p>
-<p>To formally test this using our GLM, we must define our statistical hypotheses:</p>
+<p>To formally test this using a GLM, we must define our statistical hypotheses:</p>
 <ul>
 <li><strong>Null Hypothesis (<span class="math inline">\(H_0\)</span>):</strong> There is <em>no</em> relationship between a penguin’s flipper length and its body mass.</li>
 <li><strong>Alternative Hypothesis (<span class="math inline">\(H_1\)</span>):</strong> There is a <em>strong positive linear relationship</em> between flipper length and total body mass. As flipper length increases, body mass will also increase.</li>
@@ -547,15 +547,17 @@ Can we reliably predict a penguin’s overall body mass using its flipper length
 </section>
 <section id="exploratory-data-analysis-eda" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-data-analysis-eda">5. Exploratory Data Analysis (EDA)</h2>
-<p>The next step in the model building process is the perform exploratory data analysis (EDA).</p>
-<p>Exploratory Data Analysis serves two vital purposes:<br>
-1. <strong>Sanity Check:</strong> It ensures there are no data entry errors or extreme outliers. We obviously imported the curated <code>palmerpenguins</code> dataset today, but this will be really important when we import our own research data.<br>
-2. <strong>Hypothesis Check:</strong> It gives us a visual sense of whether our data supports our alternative hypothesis (<span class="math inline">\(H_1\)</span>) of a positive linear relationship.</p>
+<p>The next step in the model building process is to perform exploratory data analysis (EDA).</p>
+<p>Exploratory Data Analysis serves two vital purposes:</p>
+<ol type="1">
+<li><p><strong>Sanity Check:</strong> It ensures there are no data entry errors or extreme outliers. We obviously imported the curated <code>palmerpenguins</code> dataset today, but this will be really important when we import our own research data.</p></li>
+<li><p><strong>Hypothesis Check:</strong> EDA gives us a visual assessment of whether our data supports our alternative hypothesis (<span class="math inline">\(H_1\)</span>) of a positive linear relationship.</p></li>
+</ol>
 <p><br></p>
 <hr>
 <section id="step-5.1-summary-statistics" class="level4">
 <h4 class="anchored" data-anchor-id="step-5.1-summary-statistics">Step 5.1: Summary Statistics</h4>
-<p>Let’s start by calculating basic summary statistics for our predictor (<code>flipper_length_mm</code>) and response (<code>body_mass_g</code>) variables:</p>
+<p>We start by calculating basic summary statistics for the predictor (<code>flipper_length_mm</code>) and response (<code>body_mass_g</code>) variables:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate quick summary statistics for flipper length and body mass</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>penguins_clean <span class="sc">%&gt;%</span></span>
@@ -571,13 +573,13 @@ Can we reliably predict a penguin’s overall body mass using its flipper length
  Max.   :231.0     Max.   :6300  </code></pre>
 </div>
 </div>
-<p>The flipper lengths of the penguins in the dataset ranges 172.0 mm to 231.0 mm, with an average (mean) flipper length of around 200.9 mm.</p>
+<p>The flipper lengths of the penguins in the dataset ranges from 172.0 mm to 231.0 mm, with an average (mean) flipper length of around 200.9 mm.</p>
 <p>Body mass varies widely, ranging from 2,700 g to 6,300 g, with a mean of 4,202 g.</p>
 <p><br></p>
 </section>
 <section id="step-5.2-visualizing-the-relationship-scatter-plot" class="level4">
 <h4 class="anchored" data-anchor-id="step-5.2-visualizing-the-relationship-scatter-plot">Step 5.2: Visualizing the relationship (scatter plot)</h4>
-<p>Now, let’s address our main research question by plotting <code>flipper_length_mm</code> (<span class="math inline">\(x\)</span>) against <code>body_mass_g</code> (<span class="math inline">\(y\)</span>) using the <code>ggplot2</code> R package. If you aren’t familiar with this package and how to make plots in R, don’t worry, we will be doing a complete guide to <code>ggplot2</code> in the next few weeks.</p>
+<p>Next, let’s address our main research question by plotting <code>flipper_length_mm</code> (<span class="math inline">\(x\)</span>) against <code>body_mass_g</code> (<span class="math inline">\(y\)</span>) using the <code>ggplot2</code> R package. If you aren’t familiar with this package and how to make plots in R, don’t worry, we will be doing a complete guide to <code>ggplot2</code> in the next few weeks.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Make plot </span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
@@ -608,28 +610,39 @@ Can we reliably predict a penguin’s overall body mass using its flipper length
 </div>
 </div>
 <p>Looking at the scatter plot, we can make three observations:<br>
-- 1. <em>Positive trend</em>: There is a distinct upward pattern from left to right. As flipper length increases, body mass increases along with it.<br>
-- 2. <em>Linear pattern</em>: The relationship looks remarkably linear rather than curved or exponential.<br>
-- 3. <em>Visual support for <span class="math inline">\(H_1\)</span></em>: The visual evidence strongly aligns with our alternative hypothesis (<span class="math inline">\(H_1\)</span>).</p>
+1. <em>Positive trend</em>: There is a distinct upward pattern from left to right. As flipper length increases, body mass increases along with it.</p>
+<ol start="2" type="1">
+<li><p><em>Linear pattern</em>: The relationship looks remarkably linear rather than curved or exponential.</p></li>
+<li><p><em>Visual support for <span class="math inline">\(H_1\)</span></em>: The visual evidence strongly aligns with our alternative hypothesis (<span class="math inline">\(H_1\)</span>).</p></li>
+</ol>
 <p><br></p>
 </section>
 </section>
 <section id="model-fitting" class="level2">
 <h2 class="anchored" data-anchor-id="model-fitting">6. Model fitting</h2>
-<p>In R, GLM’s are fitted using the built-in <code>glm()</code> function. To specify any GLM in R, we need to provide three fundamental pieces of information:</p>
+<p>In R, GLMs are fitted using the built-in <code>glm()</code> function. To specify any GLM in R, we need to provide three fundamental pieces of information:</p>
 <ol type="1">
-<li><p><em>The statistical model formula (response ~ predictor)</em>: We give R the column names of our response variable (e.g.&nbsp;<code>body_mass_g</code>) on the left of the tilde (~), and the column name of our predictor variable (e.g.&nbsp;<code>flipper_length_mm</code>) on the right.</p></li>
-<li><p><em>The data</em>: We pass the name of our dataset where R can find the columns of data containing our response and predictor variables (e.g.&nbsp;<code>penguins_clean</code>).</p></li>
-<li><p><em>The family and link function</em>: We will go into much more detail on what probability distributions and link functions mean in the context of GLM’s in subsequent articles. For today, the only thing you need to know is that to fit a simple GLM, we tell R what probability distribution our response variable follows using the family argument. Because body mass is a continuous variable that is reasonably symmetrical, we specify <code>family = gaussian(link = "identity")</code>, which is equivalent to fitting a linear regression model.</p></li>
+<li><p><em>The statistical model formula (response ~ predictor)</em>: We give R the column name of the response variable (e.g.&nbsp;<code>body_mass_g</code>) on the left of the tilde sign (~), and the column name of the predictor variable (e.g.&nbsp;<code>flipper_length_mm</code>) on the right.</p></li>
+<li><p><em>The data</em>: We pass the name of the dataset where R can find the columns of data containing our response and predictor variables (e.g.&nbsp;<code>penguins_clean</code>).</p></li>
+<li><p><em>The family and link function</em>: We will go into much more detail on what probability distributions and link functions mean in the context of GLMs in subsequent articles. For today, the only thing you need to know is that to fit a simple GLM, we tell R what probability distribution the response variable follows using the family argument. Because body mass is a continuous variable that is reasonably symmetrical, we specify <code>family = gaussian(link = "identity")</code>, which is equivalent to fitting a linear regression model.</p></li>
 </ol>
 <p><br></p>
-<blockquote class="blockquote">
-<p>📌 <strong>Continuous vs.&nbsp;categorical predictors</strong><br>
-Today, our model includes a <strong>single continuous predictor variable</strong> (<code>flipper_length_mm</code>), which is simply a metric that estimates a <strong>rate of change (slope)</strong> across a numerical range.</p>
-<p>If our predictor were instead a <strong>categorical variable</strong> (like <code>species</code> or <code>sex</code>), the GLM would compare <strong>differences between group means</strong> (which is equivalent to a <span class="math inline">\(t\)</span>-test or ANOVA). More on this in later articles. However, just note that the type of predictor(s) used in the model will change the interpretation of the GLM outputs.</p>
-</blockquote>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+📌 <strong>Continuous vs.&nbsp;categorical predictors</strong>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Today, the GLM includes a <strong>single continuous predictor variable</strong> (<code>flipper_length_mm</code>), which estimates a <strong>rate of change (slope)</strong> across a numerical range.</p>
+<p>If the predictor were instead a <strong>categorical variable</strong> (e.g.<code>species</code> or <code>sex</code>), the GLM would compare <strong>differences between group means</strong> (which is equivalent to a <span class="math inline">\(t\)</span>-test or ANOVA). More on this in later articles. However, just note that the type of predictor(s) used in the model will change the interpretation of the GLM outputs.</p>
+</div>
+</div>
 <p><br></p>
-<p>Let’s fit our first model. Here, we are modelling penguin body mass (<code>body_mass_g</code>) as a function of its flipper length (<code>flipper_length_mm</code>).</p>
+<p>Let’s fit the first GLM. Here, we are modelling penguin body mass (<code>body_mass_g</code>) as a function of its flipper length (<code>flipper_length_mm</code>).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit Gaussian GLM modelling penguin body mass from flipper length</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
@@ -669,49 +682,49 @@ Number of Fisher Scoring iterations: 2</code></pre>
 </div>
 </div>
 <p><br></p>
-<p>Before looking at our penguin results, let’s establish some general rules for any simple linear GLM with a <strong>single continuous predictor</strong>:</p>
+<p>Before looking at the model outputs, let’s establish some general rules for any simple linear GLM with a <strong>single continuous predictor</strong>:</p>
 <ul>
 <li><strong>The intercept (<span class="math inline">\(\beta_0\)</span>):</strong>
 <ul>
 <li><strong>General definition:</strong> The expected mean value of the response variable (<span class="math inline">\(y\)</span>) when the continuous predictor (<span class="math inline">\(x\)</span>) is equal to zero (<span class="math inline">\(x = 0\)</span>).<br>
 </li>
-<li><em>Why it matters:</em> The intercept is a key component of the regression line fitted line on the <span class="math inline">\(y\)</span>-axis.</li>
+<li>The intercept is a key component of the regression line fitted line on the <span class="math inline">\(y\)</span>-axis.</li>
 </ul></li>
 <li><strong>The slope coefficient (<span class="math inline">\(\beta_1\)</span>):</strong>
 <ul>
 <li><strong>General definition:</strong> The expected change (increase or decrease) in the response variable (<span class="math inline">\(y\)</span>) for every <strong>1-unit increase</strong> in the continuous predictor (<span class="math inline">\(x\)</span>).<br>
 </li>
-<li><em>Why it matters:</em> This directly tests our biological hypothesis by quantifying the direction and magnitude of the relationship.</li>
+<li>This directly tests our biological hypothesis by quantifying the direction and magnitude of the relationship.</li>
 </ul></li>
 </ul>
 <p><br></p>
-<p>Now let’s apply these rules to interpret to the coefficients generated in our <code>summary(glm_fit)</code> output:</p>
+<p>Now let’s apply these rules to interpret the coefficients generated in the <code>summary(glm_fit)</code> output:</p>
 <ol type="1">
 <li><strong>Intercept (<span class="math inline">\(\beta_0 = -5780.83\)</span>):</strong>
 <ul>
 <li><strong>Interpretation:</strong> The predicted body mass of a penguin with a flipper length of <strong>0 mm</strong> is <strong>-5,780.83 grams</strong>.<br>
 </li>
-<li><em>Importance:</em> Obviously, a penguin cannot have a negative mass or a 0 mm flipper! While <span class="math inline">\(x = 0\)</span> is nonsensical for this dataset, <span class="math inline">\(\beta_0\)</span> is still an important parameter required for us to draw the regression line accurately through our observed measurements.</li>
+<li>Obviously, a penguin cannot have a negative body mass or a 0 mm flipper! While <span class="math inline">\(x = 0\)</span> is nonsensical for this dataset, <span class="math inline">\(\beta_0\)</span> is still an important parameter required for us to draw the regression line accurately through our observed measurements.</li>
 </ul></li>
 <li><strong>Flipper length slope (<span class="math inline">\(\beta_1 = 49.69\)</span>):</strong>
 <ul>
 <li><strong>Interpretation:</strong> For every <strong>1 mm increase</strong> in a penguin’s flipper length, its body mass is predicted to increase by an average of <strong>49.69 grams</strong> (95% CI: [44.7, 54.7]).<br>
 </li>
-<li><em>Importance:</em> Because <span class="math inline">\(\beta_1\)</span> is positive (<span class="math inline">\(+49.69\)</span>), this provides us with statistical evidence of a positive relationship between flipper size and overall body mass.</li>
+<li>Because <span class="math inline">\(\beta_1\)</span> is positive (<span class="math inline">\(+49.69\)</span>), this provides us with statistical support of a positive relationship between flipper size and body mass.</li>
 </ul></li>
 </ol>
 <p><br></p>
 </section>
 <section id="hypothesis-testing" class="level2">
 <h2 class="anchored" data-anchor-id="hypothesis-testing">7. Hypothesis Testing</h2>
-<p>The <code>summary</code> output above indicated that flipper length is positively correlated with body mass, however, we now need a way to formally quantify whether to reject our null hypothesis. In other words, we are asking whether a 49 g increase in body mass for every 1mm increase in flipper length is statistically significantly different from 0?</p>
+<p>The <code>summary</code> output above indicated that flipper length is positively correlated with body mass, however, we now need a way to formally quantify whether to reject the null hypothesis. In other words, we are asking whether a 49 g increase in body mass for every 1mm increase in flipper length is statistically significantly different from 0?</p>
 <p>To do this, we are going to use a <em>Likelihood Ratio Test</em> (LRT), which will compare two models:</p>
 <ol type="1">
 <li><strong>Full model</strong>: <code>body_mass_g ~ flipper_length_mm</code> (i.e.&nbsp;<code>fit_glm</code>)</li>
 <li><strong>Null model</strong>: <code>body_mass_g ~ 1</code></li>
 </ol>
 <p><br></p>
-<p>The null model for a simple Gaussian model, like we are fitting here, is a global random intercept (represented by <code>1</code> in statistical modelling syntax), which represents the sample mean of our response variable (<code>body_mass_g</code> or <code>y</code>). As such, the null model predicts the same body mass for each penguin, regardless of how big or small its flippers are. We can visualise the hypothetical biological relationships implied by our full and null model to illustrate:</p>
+<p>The null model for a simple Gaussian model, like we are fitting here, is a global random intercept (represented by <code>1</code> in statistical modelling syntax), which represents the sample mean of our response variable (<code>body_mass_g</code> or <code>y</code>). As such, the null model predicts the same body mass for each penguin, regardless of how big or small its flippers are. We can visualise the hypothetical biological relationships implied by the full and null model to illustrate:</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -722,7 +735,7 @@ Number of Fisher Scoring iterations: 2</code></pre>
 </div>
 </div>
 <p><br></p>
-<p>Therefore, before we run the LRT, we need to fit the null model to compare with our full model.</p>
+<p>Before we perform the LRT, we need to fit the null model to compare with the full model.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit null model </span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># - Exactly the same as the full model, except we drop the predictor </span></span>
@@ -740,7 +753,7 @@ Number of Fisher Scoring iterations: 2</code></pre>
 </div>
 <p><br></p>
 <p>We can then perform the LRT using the <code>anova</code> function by providing both model objects. For a Gaussian GLM, we need to specify that we assume an <code>F-distribution</code> and calculate an <code>F-statistic</code> to compare our models (more on this in later articles).</p>
-<p>The LRT asks: <em>Does adding flipper length significantly improve how well our model fits the data compared to a model with no predictors (i.e.&nbsp;the null model)</em>?</p>
+<p>The LRT asks: <em>Does adding flipper length significantly improve how well the full model fits the data compared to a model with no predictors (i.e.&nbsp;the null model)</em>?</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform a Likelihood Ratio Test</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(</span>
@@ -760,8 +773,32 @@ Model 2: body_mass_g ~ flipper_length_mm
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
-<p>The LRT shows a <em>statistically significant</em> relationship between penguin body mass and flipper length, with an <span class="math inline">\(F\)</span>-statistic of 1070.7 and <span class="math inline">\(p &lt; 0.05\)</span>. Because <span class="math inline">\(p &lt; 0.05\)</span>, we reject the null hypothesis, in favor of support for the alternative hypothesis in that including flipper length in the model significantly improves the model fit to the data than the null model without the predictor.</p>
-<p>We can infer that the full model provides a better fit to the data than the null model as adding flipper length reduced the residual deviance (i.e.&nbsp;the best model has the lower residual deviance).</p>
+<p>The LRT provides us with <span class="math inline">\(p &lt; 0.05\)</span>, which tells us that one of these models provided a statistically significantly better fit to the data than the other model. To identify which model was better, we need to compare the residual deviance of the two models, which effectively represent the unexplained variation or error of the models.</p>
+<ol type="1">
+<li><p><code>fit_null</code> (null model) has a residual deviance of 219,307,697. This represents the baseline error when we guess the average weight for every penguin, ignoring flipper size.</p></li>
+<li><p><code>fit_glm</code> (full model) has a residual deviance of 52,854,796. This is the error remaining after we use flipper length to predict their weight.</p></li>
+</ol>
+<p>By adding flipper length as a predictor, the GLMs unexplained error dropped by 166,452,902 (this is the value listed in the <code>Deviance</code> column). Because this drop in error is so large, yielding an <span class="math inline">\(F\)</span>-statistic of 1070.7 and <span class="math inline">\(p &lt; 0.05\)</span>, we reject the null hypothesis, in support of the alternative hypothesis that including a penguin’s flipper length significantly improves the GLMs ability to predict its body mass compared to a model with no predictors.</p>
+<p>In other words, flipper length is a statistically significant predictor of penguin body mass (<span class="math inline">\(F_{1, 340} = 1070.7\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>).</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+📌 Reporting the <span class="math inline">\(F\)</span>-statistic (<span class="math inline">\(F_{1, 340}\)</span>)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Notice that the <span class="math inline">\(F\)</span>-statistic is reported with two numbers in the subscript (e.g., <span class="math inline">\(F_{1, 340}\)</span>). These are the <strong>degrees of freedom (df)</strong>, and they tell us about the amount of information used to calculate the hypothesis test:</p>
+<ol type="1">
+<li><strong>The first number (1):</strong> This is the degrees of freedom for our predictor (the <code>Df</code> column in the table). Because we only added one continuous predictor variable (flipper length) to our model, this value is 1.<br>
+</li>
+<li><strong>The second number (340):</strong> This is the residual degrees of freedom (the <code>Resid. Df</code> column for Model 2). It roughly represents our sample size minus the number of parameters our model had to estimate.</li>
+</ol>
+<p>I would encourage you to always report both values, as it proves to your readers (and reviewers) that your model was fitted using the correct amount of data.</p>
+</div>
+</div>
 <p><br></p>
 </section>
 <section id="visualising-the-relationships" class="level2">
@@ -803,7 +840,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 </div>
-<p>Because our fitted line is estimated from a sample of penguins rather than the entire global population of penguins, there is uncertainty in our estimated slope and intercept. To quantify this uncertainty, we calculate a 95% Confidence Interval (CI) band across a grid of flipper lengths using the formula:</p>
+<p>Because our fitted line is estimated from a sample of penguins rather than the entire global population of penguins, there is uncertainty in our estimated slope and intercept. To quantify this uncertainty, we calculate a 95% Confidence Interval (CI) band across a grid of flipper lengths.</p>
 <p>The 95% CI is indicated by a grey ribbon on the plot, and represents our uncertainty about the true population mean trend. If we were to repeat our sampling experiment 100 times, 95 of the calculated confidence ribbons would contain the true underlying relationship between flipper length and body mass. The 95% CI <strong>does not mean</strong> 95% of the raw data points fall inside this grey band. Predicting where individual penguins will land requires a <em>prediction interval</em>, which is very different to the CI we are plotting.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a grid of values for flipper length</span></span>
@@ -898,7 +935,12 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>, </span>
 <span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"grey20"</span>,</span>
 <span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">TRUE</span></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Add plot labels </span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Flipper Length (mm)"</span>,</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Body Mass (g)"</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -912,20 +954,21 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">9. Conclusion</h2>
 <p>Congratulations! You have officially built, interpreted, tested, and visualised your very first Generalised Linear Model in R!</p>
-<p>In upcoming articles, we will build directly on this foundation by building more complex models, such as GLM’s with multiple factors and adapting this workflow to model presence/absence, proportion, survival rate and count data, for example.</p>
+<p>In upcoming articles, we will build directly on this foundation by building more complex models, such as GLMs with multiple factors and adapting this workflow to model presence/absence, proportion, survival rate and count data, for example.</p>
 <p>If there are any topics that you would like to see covered in future articles, please <a href="mailto:statsforgeza@gmail.com">drop me an email</a></p>
 <p><br></p>
 <hr>
 <blockquote class="blockquote">
 <p>☕ <strong>Found this guide helpful?</strong><br>
-I build open-source statistics and coding guides to help researchers analyse their data with confidence. If this tutorial was helpful, please consider <a href="https://ko-fi.com">supporting StatsForge on Ko-fi</a>. Your support helps keep these learning resources free for everyone!</p>
+I build open-source statistics and coding guides to help researchers analyse their data with confidence. If this tutorial was helpful, please consider <a href="https://ko-fi.com/statsforge"><strong>buying me a coffee</strong></a> or <a href="https://patreon.com/StatsForge?utm_medium=unknown&amp;utm_source=join_link&amp;utm_campaign=creatorshare_creator&amp;utm_content=copyLink"><strong>supporting me on Patreon</strong></a>. Your support helps keep these resources free for everyone!</p>
 </blockquote>
 <p><br></p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">10. References</h2>
-<p>Nelder, J. A., &amp; Wedderburn, R. W. M. (1972). Generalized Linear Models. Journal of the Royal Statistical Society. Series A (General), 135(3), 370–384.</p>
+<p>Gorman, K. B., Williams, T. D., &amp; Fraser, W. R. (2014). Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus <em>Pygoscelis</em>). <em>PLoS ONE</em>, 9(3), e90081.</p>
 <p>McCullagh, P., &amp; Nelder, J. A. (1989). Generalized Linear Models (2nd ed.). Chapman &amp; Hall/CRC.</p>
+<p>Nelder, J. A., &amp; Wedderburn, R. W. M. (1972). Generalized Linear Models. <em>Journal of the Royal Statistical Society</em>. Series A (General), 135(3), 370–384.</p>
 
 
 </section>

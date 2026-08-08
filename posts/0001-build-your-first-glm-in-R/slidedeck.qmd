@@ -1,0 +1,194 @@
+---
+title: "Building Your First GLM in R"
+subtitle: "Learn how to fit, interpret, and test a Generalized Linear Model"
+author: "Guy F. Sutton | StatsForge"
+date: "2026-07-29"
+format: 
+  revealjs:
+    theme: simple
+    slide-number: true
+    code-line-numbers: true
+    code-overflow: wrap
+    highlight-style: github
+---
+
+## Why the GLM?
+
+* **Statistics can be intimidating:** Formulas and derivations often overshadow practical data analysis.
+* **The Solution:** The Generalized Linear Model (GLM).
+* **Unified Framework:** It brings together the $t$-test, ANOVA, and linear regression under one flexible umbrella (Nelder & Wedderburn, 1972).
+* **Goal for today:** Fit, interpret, and present a basic GLM in R.
+
+::: {.notes}
+Welcome to StatsForge! Today we are tackling the GLM. If undergrad stats left you confused, you aren't alone. Today is all about practical, applied coding so you can actually analyse your data.
+:::
+
+---
+
+## 1. Session Setup
+
+First, we load the necessary R packages using `pacman`.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| echo: true
+
+# Load and install required packages
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(
+  tidyverse,      # Data wrangling and plotting
+  palmerpenguins, # Our dataset
+  broom,          # Tidying model outputs
+  DHARMa          # Checking model assumptions
+)
+``` 
+
+```{r}
+#| label: plot_theme
+#| echo: false
+
+# Define ggplot theme
+theme_set(
+  theme_classic() +
+    theme(
+      panel.border = element_rect(colour = "black",
+                                  fill = NA),
+      axis.text = element_text(colour = "black"),
+      axis.title.x = element_text(margin = unit(c(2, 0, 0, 0),
+                                                "mm")),
+      axis.title.y = element_text(margin = unit(c(0, 4, 0, 0),
+                                                "mm")),
+      legend.position = "none"
+    )
+)
+```
+
+---
+
+## 2. The Data: Palmer Penguins
+
+We will use the `palmerpenguins` dataset to look at morphological measurements across three penguin species.
+
+```{r}
+#| label: data_import
+#| message: false
+#| warning: false
+#| echo: true
+
+# Remove rows with missing body morphology measurements 
+penguins_clean <- penguins %>%
+  tidyr::drop_na(body_mass_g, flipper_length_mm)
+
+# Preview the first few rows
+head(penguins_clean, 3)
+```
+
+::: {.notes}
+We drop missing values here to ensure our model runs smoothly. Each row is a single penguin.
+:::
+
+---
+
+## 3. Research Question & Hypotheses
+
+<br>
+
+**Research Question:** Can we reliably predict a penguin's body mass using its flipper length?
+
+- *Null Hypothesis ($H_0$):* There is no relationship between a penguin's flipper length and its body mass.  
+- *Alternative Hypothesis ($H_1$):* There is a positive linear relationship. As flipper length increases, body mass increases.  
+
+---
+
+## 4. Exploratory Data Analysis (EDA)
+
+<br>
+
+```{r}
+#| label: eda_summary
+#| echo: true
+
+# Calculate summary statistics
+penguins_clean %>%
+  dplyr::select(flipper_length_mm, body_mass_g) %>%
+  summary()
+```
+
+- **Flipper Length:** Ranges from 172 to 231 mm (Mean: 200.9 mm)
+
+- **Body Mass:** Ranges from 2700 to 6300 g (Mean: 4202 g)
+
+---
+
+#### 4.1. Visualise Relationships
+
+<br>
+
+:::: {.columns}
+::: {.column width="50%"}
+
+```{r}
+#| label: eda_scatterplot_code
+#| eval: false
+#| echo: true
+
+# Make plot
+ggplot(
+  data = penguins_clean, 
+  # Define x and y axes 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+    )
+  ) +
+  # Scatterplot 
+  geom_point() +
+  # Axis labels 
+  labs(
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  )
+```
+
+
+:::
+
+::: {.column width="50%"}
+
+```{r}
+#| label: eda_scatterplot_plot
+#| echo: false
+#| fig-width: 5
+#| fig-height: 5
+
+ggplot(
+  data = penguins_clean, 
+  aes(
+    x = flipper_length_mm, 
+    y = body_mass_g
+  )
+) +
+  geom_point() +
+  labs(
+    x = "Flipper Length (mm)",
+    y = "Body Mass (g)"
+  )
+```
+
+:::
+::::
+
+::: {.notes}
+
+The visual evidence strongly aligns with our alternative hypothesis. The trend is positive and looks highly linear.
+
+:::
+
+--- 
+
+
+
+
+
